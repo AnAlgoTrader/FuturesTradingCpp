@@ -8,7 +8,7 @@
 #include "market/LiveFeed.h"
 #include "ui/WindowManager.h"
 
-int main(int argc, char **argv) {
+int main() {
     // WebKitGTK's DMA-BUF renderer can leave a blank window on NVIDIA under X11.
     // An existing user setting is preserved. Must run before the first window.
     if (!std::getenv("WEBKIT_DMABUF_RENDERER_FORCE_SHM") && !std::getenv("WEBKIT_DISABLE_DMABUF_RENDERER"))
@@ -17,16 +17,6 @@ int main(int argc, char **argv) {
     try {
         ConnectionOptions options; // 127.0.0.1:4002, client id 0
         options.connectOptions = "+PACEAPI";
-        for (int i = 1; i < argc; ++i) {
-            const std::string argument = argv[i];
-            if (argument == "--host" && i + 1 < argc) options.host = argv[++i];
-            else if (argument == "--port" && i + 1 < argc) options.port = std::stoi(argv[++i]);
-            else if (argument == "--client-id" && i + 1 < argc) options.clientId = std::stoi(argv[++i]);
-            else {
-                std::fprintf(stderr, "Usage: %s [--host H] [--port N] [--client-id N]\n", argv[0]);
-                return 2;
-            }
-        }
 
         const auto profile = footprint::esMes();
         const std::string name = profile.displayName;

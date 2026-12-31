@@ -12,8 +12,4 @@ Orders, positions and the option chain are not ported: the buttons do nothing.
     cmake --build build -j
     ./build/FootPrintTrader
 
-Connects to IB Gateway on 127.0.0.1:4002 by default.
-
-    ./build/FootPrintTrader --host 127.0.0.1 --port 4002 --client-id 0
-
-Requires a running TWS or IB Gateway connection.
+Requires a running TWS or IB Gateway connection (default: 127.0.0.1:4002, client id 0).
