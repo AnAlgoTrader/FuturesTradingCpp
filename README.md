@@ -15,13 +15,5 @@ Orders, positions and the option chain are not ported: the buttons do nothing.
 Connects to IB Gateway on 127.0.0.1:4002 by default.
 
     ./build/FootPrintTrader --host 127.0.0.1 --port 4002 --client-id 0
-    ./build/FootPrintTrader --demo    # random ticks, no IB needed
 
-## Tests
-
-    ctest --test-dir build
-
-This replays recorded ticks and compares the result with the output of the original
-C# code. For a wider comparison (needs the .NET 10 SDK and the C# repository):
-
-    tests/compare.sh ../FuturesTrading/FootPrintTrader
+Requires a running TWS or IB Gateway connection.

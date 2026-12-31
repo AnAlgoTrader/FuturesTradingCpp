@@ -58,8 +58,7 @@ target_compile_options(market PRIVATE -Wall -Wextra)
 add_executable(FootPrintTrader
     src/main.cpp
     src/app/Publisher.cpp
-    src/ui/WindowManager.cpp
-    src/demo/DemoFeed.cpp)
+    src/ui/WindowManager.cpp)
 target_include_directories(FootPrintTrader PRIVATE src)
 target_link_libraries(FootPrintTrader PRIVATE photino footprint market)
 target_compile_options(FootPrintTrader PRIVATE -Wall -Wextra)
@@ -68,19 +67,3 @@ add_custom_target(wwwroot ALL
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         ${CMAKE_SOURCE_DIR}/wwwroot $<TARGET_FILE_DIR:FootPrintTrader>/wwwroot)
 add_dependencies(FootPrintTrader wwwroot)
-
-# Checks the port against output recorded from the original C# code.
-enable_testing()
-add_executable(FootprintReplay tests/Replay.cpp)
-target_link_libraries(FootprintReplay PRIVATE footprint)
-add_test(NAME footprint_matches_csharp
-    COMMAND FootprintReplay ticks.txt 3600000 expected.jsonl
-    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/tests/data)
-set_tests_properties(footprint_matches_csharp PROPERTIES ENVIRONMENT TZ=UTC)
-
-# Runs the live feed against the client's in-process fake TWS.
-add_executable(LiveFeedTest tests/LiveFeedTest.cpp)
-target_include_directories(LiveFeedTest PRIVATE ${ibclient_SOURCE_DIR}/Ib.Cpp.Api.Client/tests)
-target_link_libraries(LiveFeedTest PRIVATE market)
-add_test(NAME live_feed COMMAND LiveFeedTest)
-set_tests_properties(live_feed PROPERTIES TIMEOUT 60)

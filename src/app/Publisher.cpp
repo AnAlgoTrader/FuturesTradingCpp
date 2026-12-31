@@ -23,15 +23,13 @@ namespace app {
                     if (snapshot.current || !snapshot.completed.empty())
                         windows_.sendFuturesUpdate("FOOTPRINT_SNAPSHOT", footprint::buildRender(
                             snapshot, profile.tickSize, prices.current, profile, &analyzer_));
-                    const int quantity = position_;
-                    const double entry = 6000.0; // demo positions only
                     windows_.sendFuturesUpdate("POSITION_UPDATE", {
                         {"symbol", profile.tradeSymbol},
-                        {"direction", quantity > 0 ? "BUY" : quantity < 0 ? "SELL" : ""},
-                        {"netQuantity", quantity}, {"averagePrice", quantity ? entry : 0.0},
+                        {"direction", ""},
+                        {"netQuantity", 0}, {"averagePrice", 0.0},
                         {"currentPrice", prices.current},
-                        {"pointsPnL", quantity ? (prices.current - entry) * (quantity < 0 ? -1 : 1) : 0.0},
-                        {"unrealizedPnL", (prices.current - entry) * quantity * profile.tradeMultiplier}});
+                        {"pointsPnL", 0.0},
+                        {"unrealizedPnL", 0.0}});
                 }
                 std::this_thread::sleep_for(std::chrono::milliseconds(100));
             }
