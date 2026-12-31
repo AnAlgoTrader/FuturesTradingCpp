@@ -15,9 +15,7 @@ int main() {
         setenv("WEBKIT_DMABUF_RENDERER_FORCE_SHM", "1", 0);
 
     try {
-        ConnectionOptions options; // 127.0.0.1:4002, client id 0
-        options.connectOptions = "+PACEAPI";
-
+        ConnectionOptions options;
         const auto profile = footprint::esMes();
         const std::string name = profile.displayName;
 
