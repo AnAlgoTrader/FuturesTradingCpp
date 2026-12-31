@@ -96,8 +96,11 @@ namespace market {
             if (expiry(data) > now && (!front || expiry(data) < expiry(*front))) front = &data;
         if (!front) return log("no unexpired " + profile.dataSymbol + " contract found");
 
-        const auto &contract = front->contract();
-        log("subscribing to " + contract.localsymbol() + ", expiry " + expiry(*front));
+        // Subscribe using the conId resolved by the details lookup.
+        protobuf::Contract contract;
+        contract.set_conid(front->contract().conid());
+        contract.set_exchange(front->contract().exchange());
+        log("subscribing to " + front->contract().localsymbol() + " (conId " + std::to_string(contract.conid()) + "), expiry " + expiry(*front));
 
         auto &data = client_.marketData();
         if (const auto r = data.subscribeQuotes(contract, std::make_shared<Quotes>(state_), "101"); !r)
