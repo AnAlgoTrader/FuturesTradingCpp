@@ -2,47 +2,43 @@
 
 #include <algorithm>
 #include <chrono>
-#include <cmath>
-#include <string>
+#include <ctime>
+#include <random>
+
+#include "footprint/RenderBuilder.h"
 
 namespace demo {
     using ui::Json;
 
-    namespace {
-        Json makeBar(int index, double phase) {
-            const double open = 6000.0 + std::round(std::sin(index * 0.6) * 12) * 0.25;
-            const double close = open + std::round(std::sin(index * 1.3 + phase) * 6) * 0.25;
-            Json rows = Json::array();
-            int volume = 0, delta = 0;
-            for (double price = std::max(open, close) + 0.75; price >= std::min(open, close) - 0.75; price -= 0.25) {
-                const int bid = 20 + static_cast<int>(std::abs(std::sin(price * 7 + index + phase)) * 180);
-                const int ask = 20 + static_cast<int>(std::abs(std::cos(price * 5 + index + phase)) * 180);
-                volume += bid + ask;
-                delta += ask - bid;
-                rows.push_back({{"price", price}, {"bid", bid}, {"ask", ask},
-                                {"bidBar", bid / 200.0}, {"askBar", ask / 200.0}});
-            }
-            const std::string label = "demo " + std::to_string(index + 1);
-            return {{"id", label}, {"label", label}, {"open", open}, {"close", close}, {"rows", rows},
-                    {"footer", {{{"text", std::to_string(delta)}}, {{"text", std::to_string(volume)}}}}};
-        }
-    }
-
     void DemoFeed::start() {
         if (thread_.joinable()) return;
         thread_ = std::jthread([this](const std::stop_token &stop) {
-            for (int tick = 0; !stop.stop_requested(); ++tick) {
-                Json bars = Json::array();
-                for (int i = 0; i < 11; ++i) bars.push_back(makeBar(i, 0));
-                bars.push_back(makeBar(11, tick * 0.3));
-                const double last = bars.back()["close"];
-                windows_.sendFuturesUpdate("FOOTPRINT_SNAPSHOT", {
-                    {"rowSize", 0.25}, {"priceDecimals", 2}, {"barIntervalSeconds", 30},
-                    {"footerLabels", {"Delta", "Vol"}}, {"bars", bars},
-                    {"context", {{"currentDelta", tick % 200 - 100}, {"deltaPercent", 4.2},
-                                 {"currentVolume", 1500 + tick}, {"pocPrice", last},
-                                 {"cumulativeDelta", 850}}}});
-                windows_.sendFuturesUpdate("MARKET_DATA", {{"bid", last}, {"ask", last + 0.25}});
+            const auto market = footprint::esMes();
+            footprint::Classifier classifier(market.tickSize, market.barIntervalSeconds);
+            footprint::Analyzer analyzer;
+            std::mt19937 random(std::random_device{}());
+            const auto pick = [&](int low, int high) { return std::uniform_int_distribution(low, high)(random); };
+
+            int ticks = 24000; // price in quarter points
+            const auto trade = [&](std::int64_t time) {
+                ticks += pick(-1, 1);
+                classifier.onQuote(time, ticks * 0.25, (ticks + 1) * 0.25);
+                const double price = (ticks + pick(0, 1)) * 0.25;
+                classifier.onTrade(time, price, footprint::toQuantity(pick(1, 25)));
+                return price;
+            };
+
+            // Some history first, so the chart is not empty.
+            const std::int64_t now = std::time(nullptr);
+            for (std::int64_t time = now - 40 * market.barIntervalSeconds; time < now; ++time)
+                for (int i = 0; i < 3; ++i) trade(time);
+
+            while (!stop.stop_requested()) {
+                double last = 0;
+                for (int i = 0; i < 6; ++i) last = trade(std::time(nullptr));
+                windows_.sendFuturesUpdate("FOOTPRINT_SNAPSHOT", footprint::buildRender(
+                    classifier.snapshot(), market.tickSize, last, market, &analyzer));
+                windows_.sendFuturesUpdate("MARKET_DATA", {{"bid", ticks * 0.25}, {"ask", (ticks + 1) * 0.25}});
                 const int quantity = position_;
                 windows_.sendFuturesUpdate("POSITION_UPDATE", {
                     {"symbol", "MES"}, {"direction", quantity > 0 ? "BUY" : quantity < 0 ? "SELL" : ""},

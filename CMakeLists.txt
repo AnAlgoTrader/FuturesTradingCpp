@@ -32,15 +32,34 @@ target_include_directories(photino SYSTEM PUBLIC ${PHOTINO_DIR})
 target_link_libraries(photino PUBLIC PkgConfig::UI Threads::Threads)
 target_compile_options(photino PRIVATE -w)
 
+# Footprint logic: no GTK, so it can be tested on its own.
+add_library(footprint STATIC
+    src/footprint/Analyzer.cpp
+    src/footprint/Classifier.cpp
+    src/footprint/RenderBuilder.cpp
+    src/footprint/SignalDetector.cpp)
+target_include_directories(footprint PUBLIC src)
+target_include_directories(footprint SYSTEM PUBLIC ${PHOTINO_DIR}) # json.hpp
+target_compile_options(footprint PRIVATE -Wall -Wextra)
+
 add_executable(FootPrintTrader
     src/main.cpp
     src/ui/WindowManager.cpp
     src/demo/DemoFeed.cpp)
 target_include_directories(FootPrintTrader PRIVATE src)
-target_link_libraries(FootPrintTrader PRIVATE photino)
+target_link_libraries(FootPrintTrader PRIVATE photino footprint)
 target_compile_options(FootPrintTrader PRIVATE -Wall -Wextra)
 
 add_custom_target(wwwroot ALL
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         ${CMAKE_SOURCE_DIR}/wwwroot $<TARGET_FILE_DIR:FootPrintTrader>/wwwroot)
 add_dependencies(FootPrintTrader wwwroot)
+
+# Checks the port against output recorded from the original C# code.
+enable_testing()
+add_executable(FootprintReplay tests/Replay.cpp)
+target_link_libraries(FootprintReplay PRIVATE footprint)
+add_test(NAME footprint_matches_csharp
+    COMMAND FootprintReplay ticks.txt 3600000 expected.jsonl
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/tests/data)
+set_tests_properties(footprint_matches_csharp PROPERTIES ENVIRONMENT TZ=UTC)
