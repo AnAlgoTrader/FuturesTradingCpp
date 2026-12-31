@@ -195,6 +195,12 @@ html, body {
     text-transform: uppercase;
 }
 
+.pos-expiry {
+    font-weight: 600;
+    color: #8893a7;
+    margin-left: 4px;
+}
+
 /* ---- Action Trading Buttons ---- */
 .actions-card {
     display: grid;

@@ -100,7 +100,9 @@ namespace market {
         protobuf::Contract contract;
         contract.set_conid(front->contract().conid());
         contract.set_exchange(front->contract().exchange());
-        log("subscribing to " + front->contract().localsymbol() + " (conId " + std::to_string(contract.conid()) + "), expiry " + expiry(*front));
+        const std::string expiryText = expiry(*front);
+        state_.setContractExpiry(expiryText);
+        log("subscribing to " + front->contract().localsymbol() + " (conId " + std::to_string(contract.conid()) + "), expiry " + expiryText);
 
         auto &data = client_.marketData();
         if (const auto r = data.subscribeQuotes(contract, std::make_shared<Quotes>(state_), "101"); !r)

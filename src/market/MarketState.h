@@ -1,6 +1,7 @@
 #pragma once
 
 #include <mutex>
+#include <string>
 
 #include "footprint/Classifier.h"
 #include "footprint/MarketProfile.h"
@@ -50,11 +51,22 @@ namespace market {
             return prices_;
         }
 
+        void setContractExpiry(std::string expiry) {
+            const std::lock_guard lock(mutex_);
+            contractExpiry_ = std::move(expiry);
+        }
+
+        std::string contractExpiry() const {
+            const std::lock_guard lock(mutex_);
+            return contractExpiry_;
+        }
+
         const footprint::MarketProfile profile;
         footprint::Classifier classifier;
 
     private:
         mutable std::mutex mutex_;
         Prices prices_;
+        std::string contractExpiry_;
     };
 }

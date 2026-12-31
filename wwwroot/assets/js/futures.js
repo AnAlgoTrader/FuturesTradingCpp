@@ -52,6 +52,9 @@ function marketInfo(data) {
     const posSymbolEl = document.getElementById('pos-symbol');
     if (posSymbolEl && data.tradeSymbol) posSymbolEl.textContent = data.tradeSymbol;
 
+    const expiryEl = document.getElementById('pos-expiry');
+    if (expiryEl && data.contractExpiry) expiryEl.textContent = `· ${data.contractExpiry}`;
+
     if (data.displayName) document.title = `FootPrintTrader - ${data.displayName}`;
 }
 
@@ -84,6 +87,16 @@ function setPrice(id, value) {
     }
 }
 
+function formatExpiry(value) {
+    const s = String(value ?? '').trim();
+    const m = /^(\d{4})(\d{2})(\d{2})$/.exec(s);
+    if (!m) return s;
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const month = months[Number(m[2]) - 1];
+    if (!month) return s;
+    return `${Number(m[3])} ${month} ${m[1]}`;
+}
+
 function positionUpdate(data) {
     if (!data) return;
 
@@ -105,6 +118,12 @@ function positionUpdate(data) {
     const flattenBtn = document.getElementById('btn-flatten');
 
     if (symbolEl) symbolEl.textContent = symbol;
+
+    const expiryEl = document.getElementById('pos-expiry');
+    const expiry = data.contractExpiry ?? data.ContractExpiry;
+    if (expiryEl && expiry) {
+        expiryEl.textContent = `· ${formatExpiry(expiry)}`;
+    }
 
     const isFlat = !netQuantity || netQuantity === 0;
 

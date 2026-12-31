@@ -29,7 +29,8 @@ namespace app {
                         {"netQuantity", 0}, {"averagePrice", 0.0},
                         {"currentPrice", prices.current},
                         {"pointsPnL", 0.0},
-                        {"unrealizedPnL", 0.0}});
+                        {"unrealizedPnL", 0.0},
+                        {"contractExpiry", state_.contractExpiry()}});
                 }
                 std::this_thread::sleep_for(std::chrono::milliseconds(100));
             }
