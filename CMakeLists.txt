@@ -42,12 +42,26 @@ target_include_directories(footprint PUBLIC src)
 target_include_directories(footprint SYSTEM PUBLIC ${PHOTINO_DIR}) # json.hpp
 target_compile_options(footprint PRIVATE -Wall -Wextra)
 
+# The IB client, pinned to one commit.
+FetchContent_Declare(ibclient
+    GIT_REPOSITORY https://github.com/AnAlgoTrader/Ib.Cpp.Api.Client.git
+    GIT_TAG 29fe9d59ab9fa22e57d0ae8328877c12ed0b6dc7
+    SOURCE_SUBDIR Ib.Cpp.Api.Client)
+FetchContent_MakeAvailable(ibclient)
+
+# Market data from TWS / IB Gateway.
+add_library(market STATIC src/market/LiveFeed.cpp)
+target_include_directories(market PUBLIC src)
+target_link_libraries(market PUBLIC footprint ib_client)
+target_compile_options(market PRIVATE -Wall -Wextra)
+
 add_executable(FootPrintTrader
     src/main.cpp
+    src/app/Publisher.cpp
     src/ui/WindowManager.cpp
     src/demo/DemoFeed.cpp)
 target_include_directories(FootPrintTrader PRIVATE src)
-target_link_libraries(FootPrintTrader PRIVATE photino footprint)
+target_link_libraries(FootPrintTrader PRIVATE photino footprint market)
 target_compile_options(FootPrintTrader PRIVATE -Wall -Wextra)
 
 add_custom_target(wwwroot ALL
@@ -63,3 +77,10 @@ add_test(NAME footprint_matches_csharp
     COMMAND FootprintReplay ticks.txt 3600000 expected.jsonl
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/tests/data)
 set_tests_properties(footprint_matches_csharp PROPERTIES ENVIRONMENT TZ=UTC)
+
+# Runs the live feed against the client's in-process fake TWS.
+add_executable(LiveFeedTest tests/LiveFeedTest.cpp)
+target_include_directories(LiveFeedTest PRIVATE ${ibclient_SOURCE_DIR}/Ib.Cpp.Api.Client/tests)
+target_link_libraries(LiveFeedTest PRIVATE market)
+add_test(NAME live_feed COMMAND LiveFeedTest)
+set_tests_properties(live_feed PROPERTIES TIMEOUT 60)

@@ -1,24 +1,21 @@
 #pragma once
 
-#include <atomic>
 #include <thread>
 
+#include "market/MarketState.h"
 #include "ui/WindowManager.h"
 
 namespace demo {
-    // Fake data so the UI can be checked without TWS. Delete once IB is wired in.
+    // Random ticks and a fake option chain, to run the UI without TWS (--demo).
     class DemoFeed {
     public:
-        explicit DemoFeed(ui::WindowManager &windows) : windows_(windows) {}
+        explicit DemoFeed(market::MarketState &state) : state_(state) {}
 
-        void start(); // futures data, from a background thread
-        void stop();
-        void setPosition(int quantity) { position_ = quantity; }
+        void start();
         static ui::Json optionsChain();
 
     private:
-        ui::WindowManager &windows_;
-        std::atomic<int> position_{0};
+        market::MarketState &state_;
         std::jthread thread_;
     };
 }
