@@ -33,20 +33,22 @@ static std::string fileUrl(const fs::path& p) {
 }
 
 static fs::path findWwwRoot() {
-    // Prefer local wwwroot next to the executable, then source tree fallbacks.
-    const fs::path exeDir = fs::canonical("/proc/self/exe").parent_path();
+    // Prefer wwwroot next to the executable (packaged/build output), then the
+    // project's own source wwwroot.
+    std::error_code ec;
+    const fs::path exeDir = fs::weakly_canonical(fs::path("/proc/self/exe"), ec).parent_path();
     const std::vector<fs::path> candidates = {
         exeDir / "wwwroot",
         exeDir / "../wwwroot",
         exeDir / "../../wwwroot",
-        fs::path("/home/oce/Source/FuturesTrading/FootPrintTrader/wwwroot"),
+        fs::path("/home/oce/Source/FuturesTradingCpp/wwwroot"),
         fs::current_path() / "wwwroot",
     };
     for (const auto& c : candidates) {
-        std::error_code ec;
-        if (fs::exists(c / "futures.html", ec)) return fs::weakly_canonical(c, ec);
+        std::error_code e2;
+        if (fs::exists(c / "futures.html", e2)) return fs::weakly_canonical(c, e2);
     }
-    throw std::runtime_error("Could not locate wwwroot/futures.html. Build/run from FuturesTradingCpp or keep source layout.");
+    throw std::runtime_error("Could not locate wwwroot/futures.html (looked next to executable and in FuturesTradingCpp/wwwroot).");
 }
 
 int main() {

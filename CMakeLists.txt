@@ -34,9 +34,13 @@ set_target_properties(FootPrintTraderCpp PROPERTIES
   BUILD_RPATH "$ORIGIN;${PHOTINO_NATIVE_DIR}"
 )
 
-# Copy the native library next to the executable so it can be found at runtime.
+# Copy runtime assets next to the executable.
+set(FUTURES_TRADING_WWWROOT "${CMAKE_SOURCE_DIR}/wwwroot")
 add_custom_command(TARGET FootPrintTraderCpp POST_BUILD
   COMMAND ${CMAKE_COMMAND} -E copy_if_different
     "${PHOTINO_NATIVE_SO}"
     "$<TARGET_FILE_DIR:FootPrintTraderCpp>/Photino.Native.so"
+  COMMAND ${CMAKE_COMMAND} -E copy_directory
+    "${FUTURES_TRADING_WWWROOT}"
+    "$<TARGET_FILE_DIR:FootPrintTraderCpp>/wwwroot"
 )
